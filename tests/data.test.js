@@ -52,4 +52,13 @@ test('타이밍 수치는 양수다', () => {
   for (const k of ['startDelay', 'gap', 'typingMin', 'typingMax']) {
     assert.ok(Number.isFinite(DATA[k]) && DATA[k] > 0, `${k}는 양수`);
   }
+  assert.ok(DATA.typingMin <= DATA.typingMax, 'typingMin <= typingMax');
+});
+
+test('참조하는 자산 파일이 실제로 존재한다', () => {
+  const DATA = load();
+  const root = path.join(__dirname, '..');
+  assert.ok(fs.existsSync(path.join(root, DATA.avatarSrc)), `avatarSrc 파일 없음: ${DATA.avatarSrc}`);
+  assert.ok(fs.existsSync(path.join(root, DATA.posterSrc)), `posterSrc 파일 없음: ${DATA.posterSrc}`);
+  assert.ok(fs.existsSync(path.join(root, DATA.videoSrc)), `videoSrc 파일 없음: ${DATA.videoSrc} — 경로 오타거나 파일 누락`);
 });

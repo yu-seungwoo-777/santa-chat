@@ -34,6 +34,7 @@
   }
 
   // ---------- 날짜·시각 ('auto' → 페이지를 연 실제 순간으로 표시) ----------
+  const openedAt = new Date();  // 페이지를 연 순간 — 모든 'auto' 날짜·시각의 기준
   const koDate = (d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
   const koTime = (d) => {
     const h24 = d.getHours();
@@ -41,8 +42,8 @@
     const h = h24 % 12 || 12;
     return `${ampm} ${h}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
-  const resolveDate = () => (DATA.dateLabel === 'auto' ? koDate(new Date()) : DATA.dateLabel);
-  const resolveTime = (t) => (t === 'auto' ? koTime(new Date()) : t);
+  const resolveDate = () => (DATA.dateLabel === 'auto' ? koDate(openedAt) : DATA.dateLabel);
+  const resolveTime = (t) => (t === 'auto' ? koTime(openedAt) : t);
 
   // ---------- DOM 헬퍼 ----------
   function make(tag, cls, text) {
@@ -70,7 +71,14 @@
     return Math.max(DATA.typingMin, Math.min(DATA.typingMax, raw));
   }
 
+  // ---------- 자동 스크롤 (사용자가 위로 올라 읽는 중이면 존중) ----------
+  let followBottom = true;
+  list.addEventListener('scroll', () => {
+    followBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 150;
+  }, { passive: true });
+
   function scrollToBottom() {
+    if (!followBottom) return;
     // 숨김(백그라운드) 탭에선 smooth 스크롤이 rAF 정지로 멈춰 있으므로 즉시 이동
     const smooth = !reduced && !document.hidden;
     list.scrollTo({ top: list.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
@@ -116,11 +124,16 @@
     circle.appendChild(make('span', 'tri'));
     play.appendChild(circle);
 
-    // 영상 길이 표시 (재생 전에만)
+    // 영상 길이 표시 (재생 전에만) — 유한한 길이를 확인한 뒤에만 채운다.
+    // 일부 브라우저(iOS Safari 등)는 재생 전까지 메타데이터를 로드하지 않는다.
     const dur = make('span', 'video-dur');
+    dur.hidden = true;
     v.addEventListener('loadedmetadata', () => {
-      const s = Math.max(1, Math.round(v.duration || 0));
+      const d = v.duration;
+      if (!Number.isFinite(d) || d <= 0) return;
+      const s = Math.max(1, Math.round(d));
       dur.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      dur.hidden = false;
     });
 
     const markMissing = () => {
@@ -148,10 +161,13 @@
     });
     v.addEventListener('error', markMissing);
 
-    // 선점검: 서버에 파일이 실제로 있는지 HEAD로 확인 (error 이벤트는 안 오는 경우 있음)
-    fetch(DATA.videoSrc, { method: 'HEAD' })
-      .then((r) => { if (!r.ok) markMissing(); })
-      .catch(() => markMissing());
+    // 선점검: 서버에 파일이 실제로 있는지 HEAD로 확인 (error 이벤트는 안 오는 경우 있음).
+    // file:// 로 직접 연 페이지에서는 fetch가 항상 거부되므로 건너뛴다.
+    if (location.protocol !== 'file:') {
+      fetch(DATA.videoSrc, { method: 'HEAD' })
+        .then((r) => { if (!r.ok) markMissing(); })
+        .catch(() => {});
+    }
 
     // 포스터·메타데이터가 늦게 로드되며 카드가 커지면 다시 바닥으로 스크롤
     let ro = null;
@@ -220,11 +236,13 @@
   // ---------- 시퀀스 ----------
   async function run() {
     document.getElementById('tbName').textContent = DATA.santaName;
+    document.title = DATA.santaName;  // 탭 제목도 산타 이름을 따라간다
 
-    // 받는 사람 이름이 있으면 첫 인사에 이름 포함 (존댓말 톤)
-    const first = DATA.messages.find((m) => m.type === 'text');
-    if (DATA.recipientName && first) {
-      first.text = `호호… 🎅 안녕하세요, ${DATA.recipientName}!`;
+    // 문구의 {name} 자리를 받는 분 호칭으로 치환 (없으면 '두 분')
+    for (const m of DATA.messages) {
+      if (m.type === 'text' && typeof m.text === 'string' && m.text.indexOf('{name}') !== -1) {
+        m.text = m.text.split('{name}').join(DATA.recipientName || '두 분');
+      }
     }
 
     addDateDivider();
