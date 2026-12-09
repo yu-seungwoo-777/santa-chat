@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="산타할아버지 아바타">
+  <!-- 배경 -->
+  <rect width="400" height="400" fill="#f8ecd4"/>
+  <g fill="#ffffff" opacity="0.6">
+    <circle cx="52" cy="60" r="7"/>
+    <circle cx="118" cy="36" r="5"/>
+    <circle cx="330" cy="52" r="8"/>
+    <circle cx="368" cy="150" r="5"/>
+    <circle cx="34" cy="150" r="6"/>
+    <circle cx="300" cy="30" r="4"/>
+  </g>
+
+  <!-- 얼굴 -->
+  <ellipse cx="200" cy="238" rx="98" ry="92" fill="#ffdcc0"/>
+
+  <!-- 수염 -->
+  <g fill="#ffffff">
+    <ellipse cx="200" cy="352" rx="110" ry="44"/>
+    <circle cx="118" cy="300" r="26"/>
+    <circle cx="282" cy="300" r="26"/>
+    <circle cx="150" cy="322" r="32"/>
+    <circle cx="250" cy="322" r="32"/>
+  </g>
+
+  <!-- 볼터치 -->
+  <circle cx="136" cy="258" r="15" fill="#f7a583" opacity="0.8"/>
+  <circle cx="264" cy="258" r="15" fill="#f7a583" opacity="0.8"/>
+
+  <!-- 입 -->
+  <path d="M 186 298 Q 200 310 214 298" fill="none" stroke="#b0604c" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- 콧수염 -->
+  <g fill="#ffffff">
+    <ellipse cx="163" cy="282" rx="35" ry="15" transform="rotate(-10 163 282)"/>
+    <ellipse cx="237" cy="282" rx="35" ry="15" transform="rotate(10 237 282)"/>
+  </g>
+
+  <!-- 코 -->
+  <circle cx="200" cy="262" r="21" fill="#f5b184"/>
+
+  <!-- 눈썹 -->
+  <g stroke="#ffffff" stroke-width="11" stroke-linecap="round">
+    <path d="M 152 192 L 186 186"/>
+    <path d="M 214 186 L 248 192"/>
+  </g>
+
+  <!-- 눈 -->
+  <circle cx="168" cy="226" r="10" fill="#4a3b32"/>
+  <circle cx="232" cy="226" r="10" fill="#4a3b32"/>
+
+  <!-- 안경 -->
+  <g fill="none" stroke="#8a6a4f" stroke-width="7">
+    <circle cx="168" cy="226" r="30"/>
+    <circle cx="232" cy="226" r="30"/>
+    <path d="M 198 226 L 202 226"/>
+  </g>
+
+  <!-- 모자 -->
+  <path d="M 118 148 Q 212 18 302 126 Q 246 140 118 148 Z" fill="#d24632"/>
+  <rect x="94" y="132" width="212" height="54" rx="27" fill="#ffffff"/>
+  <circle cx="310" cy="124" r="25" fill="#ffffff"/>
+</svg>
