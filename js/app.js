@@ -72,9 +72,21 @@
   }
 
   // ---------- 자동 스크롤 (사용자가 위로 올라 읽는 중이면 존중) ----------
+  // scroll 이벤트만으론 프로그램 스크롤과 사용자 스크롤을 구분할 수 없다(스스로의
+  // smooth 애니메이션 중간 위치가 가드를 해제하는 회귀). 대신 방향으로 판정한다:
+  // 프로그램 스크롤(scrollToBottom)은 아래 방향뿐이므로, scrollTop이 '줄어드는'
+  // 움직임만 사용자가 위로 읽으러 간 신호로 본다. 바닥 150px 안으로 내려오면 다시 따라간다.
   let followBottom = true;
+  let lastTop = 0;
   list.addEventListener('scroll', () => {
-    followBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 150;
+    const goingUp = list.scrollTop < lastTop;
+    lastTop = list.scrollTop;
+    const distance = list.scrollHeight - list.scrollTop - list.clientHeight;
+    if (goingUp) {
+      followBottom = distance < 150;  // 살짝 올라 바닥 근처면 유지, 멀어지면 해제
+    } else if (distance < 150) {
+      followBottom = true;  // 바닥으로 돌아오면 따라가기 재개
+    }
   }, { passive: true });
 
   function scrollToBottom() {
@@ -238,10 +250,13 @@
     document.getElementById('tbName').textContent = DATA.santaName;
     document.title = DATA.santaName;  // 탭 제목도 산타 이름을 따라간다
 
-    // 문구의 {name} 자리를 받는 분 호칭으로 치환 (없으면 '두 분')
+    // 문구의 {name} 자리를 받는 분 호칭으로 치환 (없으면 '두 분') — caption도 포함
     for (const m of DATA.messages) {
-      if (m.type === 'text' && typeof m.text === 'string' && m.text.indexOf('{name}') !== -1) {
-        m.text = m.text.split('{name}').join(DATA.recipientName || '두 분');
+      const target = m.type === 'video' ? m.caption : m.text;
+      if (typeof target === 'string' && target.indexOf('{name}') !== -1) {
+        const replaced = target.split('{name}').join(DATA.recipientName || '두 분');
+        if (m.type === 'video') m.caption = replaced;
+        else m.text = replaced;
       }
     }
 
