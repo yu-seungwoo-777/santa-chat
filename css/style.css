@@ -145,7 +145,11 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-.avatar-col { flex: none; width: 42px; }
+.avatar-col {
+  flex: none;
+  width: 42px;
+  align-self: flex-start;  /* 그룹 첫 말풍선(이름) 상단에 아바타 정렬 */
+}
 
 .avatar {
   display: block;
@@ -204,7 +208,7 @@ body {
 
 .meta {
   font-size: 11px;
-  color: var(--muted);
+  color: rgba(0, 0, 0, 0.6);  /* #b2c7d9 위 대비 4.7:1 (WCAG AA) */
   padding-bottom: 4px;
   white-space: nowrap;
 }
@@ -306,7 +310,7 @@ body {
 
 .video-missing {
   padding: 30px 20px;
-  color: #7c8794;
+  color: #66707b;  /* 흰 배경 위 대비 5.0:1 (WCAG AA) */
   font-size: 13.5px;
   line-height: 1.6;
   text-align: center;
